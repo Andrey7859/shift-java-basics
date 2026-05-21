@@ -1,48 +1,24 @@
 import java.util.Scanner;
 
 public class TextFormatter {
-    public static void trimSpaces(StringBuilder str){
-        for(int i = 1; i < str.length(); i++){
-            if(str.charAt(i - 1) == ' ' && str.charAt(i) == ' '){
-                str.deleteCharAt(i);
-                i--;
-            }
-        }
-    }
-
-    public static boolean checkStringFormat(StringBuilder str){
-        if(str.length() < 2){
+    public static boolean checkStringFormat(String str) {
+        if (str.length() < 2) {
             System.out.println("Ошибка! Длина строки должна быть больше 2х символов: " + str.length() + "\n");
+
             return false;
         }
 
-        char [] punctuationMarks = {'.', ',', '!', '?', ';', ':', ' '};
+        if (!str.matches("[a-zA-Zа-яА-ЯёЁ.,!?;: ]+")) {
 
-        for(int i = 0; i < str.length(); i++){
-            char symbol = str.charAt(i);
-            boolean found = false;
-            // По ASCII
-            if((symbol >= 'A' && symbol <= 'Z') || (symbol >= 'a' && symbol <= 'z')){
-                found = true;
-            }
-            // По Unicode
-            if ((symbol >= 'А' && symbol <= 'я') || symbol == 'Ё' || symbol == 'ё') {
-                found = true;
-            }
-            for(int j = 0; j < punctuationMarks.length; j++){
-                if(symbol == punctuationMarks[j]){
-                    found = true;
-                }
-            }
-            if(!found){
-                System.out.println("Ошибка! В строке нельзя использовать символ: " + symbol + "\n");
-                return false;
-            }
+            System.out.println("Ошибка! Строка содержит недопустимые символы");
+
+            return false;
         }
+
         return true;
     }
 
-    static String inputString(Scanner in, String str){
+    static String inputString(Scanner in) {
         System.out.println("╔═════════════════════════════════╗");
         System.out.println("║           ВВОД СТРОКИ           ║");
         System.out.println("╠═════════════════════════════════╣");
@@ -53,66 +29,67 @@ public class TextFormatter {
         System.out.println("║ • Пробелы (только одиночные)    ║");
         System.out.println("╚═════════════════════════════════╝");
         System.out.print("Введите строку: ");
-        str = in.nextLine();
-        return str;
+        return in.nextLine();
     }
 
-    static String inputTarget(Scanner in, String target){
+    static String inputTarget(Scanner in) {
         System.out.println("╔═════════════════════════════════╗");
         System.out.println("║           ВВОД СИМВОЛА          ║");
         System.out.println("╠═════════════════════════════════╣");
         System.out.println("║ Требования:                     ║");
         System.out.println("║ • Любой символ (кроме пробела)  ║");
-        System.out.println("║ • Будет взят первый символ      ║");
         System.out.println("║ • Регистр имеет значение        ║");
         System.out.println("╚═════════════════════════════════╝");
         System.out.print("Введите один символ: ");
-        target = in.nextLine();
-        return target;
+        return in.nextLine();
     }
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         String originalString = null;
-        StringBuilder strBuilder = null;
+        String resultString = null;
         String target = " ";
+
         while (true) {
-            originalString = inputString(in, originalString);
-            strBuilder = new StringBuilder(originalString);
-            //Проверка на пробелы
-            trimSpaces(strBuilder);
-            if(checkStringFormat(strBuilder)){
+            originalString = inputString(in);
+            resultString = originalString.replaceAll("\\s+", " ");
+
+            if (checkStringFormat(resultString)) {
                 break;
             }
         }
+
         while (true) {
-            target = inputTarget(in, target);
-            if(target.isEmpty()) {
+            target = inputTarget(in);
+
+            if (target.isEmpty()) {
                 System.out.println("Ошибка! Искомый символ не может быть пустой\n");
+
                 continue;
             }
-            if(target.charAt(0) != ' ') {
-                break;
+            if (target.length() > 1) {
+                System.out.println("Ошибка! Нужно ввести только один символ\n");
+
+                continue;
             }
-            System.out.println("Ошибка! Пробел нельзя использовать для поиска\n");
-        }
-        
-        // Поиск подстроки
-        for(int i = 0; i < strBuilder.length(); i++){
-            if(strBuilder.charAt(i) == target.charAt(0)){
-                strBuilder.setCharAt(i, ' ');
+            if (target.equals(" ")) {
+                System.out.println("Ошибка! Пробел нельзя использовать для поиска\n");
+
+                continue;
             }
+            break;
         }
-        
-        trimSpaces(strBuilder);
+
+        resultString = resultString.replace(target, " ");
+        resultString = resultString.replaceAll("\\s+", " ");
 
         System.out.printf("\nВаша строка: [%s], Искомый символ: [%c]", originalString, target.charAt(0));
 
-        if(strBuilder.toString().equals(originalString)) {
+        if (resultString.equals(originalString)) {
             System.out.println("\nСтрока не изменилась после преобразований");
-            System.out.printf("Результат: [%s]%n", strBuilder);
+            System.out.printf("Результат: [%s]%n", resultString);
         } else {
-            System.out.printf("\nИсходная: [%s] → Результат: [%s]%n", originalString, strBuilder);
+            System.out.printf("\nИсходная: [%s] → Результат: [%s]%n", originalString, resultString);
         }
         in.close();
     }
